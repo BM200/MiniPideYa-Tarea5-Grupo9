@@ -1,0 +1,17 @@
+## .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+.vscode/
+
+## Base de datos SQLite local (se regenera automáticamente con DbInitializer)
+src/MiniPideYa.Web/Data/*.db
+src/MiniPideYa.Web/Data/*.db-shm
+src/MiniPideYa.Web/Data/*.db-wal
+
+## Sistema operativo / temporales
+.DS_Store
+Thumbs.db
