@@ -1,0 +1,45 @@
+flowchart LR
+    Cliente["Navegador Web<br/>(HTML / Bootstrap 5 / JS)"]
+
+    subgraph Solucion["MiniPideYa.slnx (.NET 10)"]
+        subgraph Web["<<component>> MiniPideYa.Web"]
+            Controllers["HomeController<br/>PedidosController"]
+            Views["Razor Views<br/>(Home, Crear, Confirmacion,<br/>MisPedidos, Detalle)"]
+            ViewModels["ViewModels &amp;<br/>DataAnnotations"]
+            StaticAssets["wwwroot/<br/>(site.css, site.js, libs)"]
+        end
+
+        subgraph App["<<component>> MiniPideYa.Application"]
+            Service["PedidoService<br/>(IPedidoService)"]
+            DTOs["DTOs<br/>(CrearPedidoRequest,<br/>ItemPedidoRequest,<br/>ResultadoOperacion&lt;T&gt;)"]
+            RepoIfaces["Interfaces<br/>(IProductoRepository,<br/>IPedidoRepository)"]
+        end
+
+        subgraph Domain["<<component>> MiniPideYa.Domain"]
+            Entities["Entidades<br/>(Pedido, DetallePedido,<br/>Producto)"]
+            Enums["Enum<br/>(EstadoPedido)"]
+        end
+
+        subgraph Infra["<<component>> MiniPideYa.Infrastructure"]
+            Repos["ProductoRepository<br/>PedidoRepository"]
+            DbCtx["MiniPideYaDbContext<br/>&amp; Fluent API Configs"]
+            Init["Migrations (InitialCreate)<br/>&amp; DbInitializer"]
+        end
+    end
+
+    SQLite[("Base de Datos SQLite<br/>Data/minipideya.db")]
+
+    Cliente <-->|"HTTP/HTTPS<br/>GET / POST + PRG 302"| Controllers
+    Controllers --> Views
+    Controllers --> ViewModels
+    Views --> StaticAssets
+    Controllers -->|"IPedidoService"| Service
+    Service --> DTOs
+    Service --> RepoIfaces
+    Service --> Entities
+    Repos -.->|"implementa"| RepoIfaces
+    Repos --> DbCtx
+    Init --> DbCtx
+    DbCtx --> Entities
+    DbCtx --> Enums
+    DbCtx <-->|"EF Core Sqlite 10.0"| SQLite
