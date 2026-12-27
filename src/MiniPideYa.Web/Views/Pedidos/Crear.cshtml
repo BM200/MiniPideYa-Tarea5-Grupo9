@@ -1,0 +1,140 @@
+@model CrearPedidoViewModel
+@{
+    ViewData["Title"] = "Armar pedido";
+    var categorias = Model.Items
+        .Select((item, index) => new { item, index })
+        .GroupBy(x => x.item.Categoria)
+        .ToList();
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+    <div>
+        <span class="eyebrow">HU-01 · Formulario validado + PRG</span>
+        <h1 class="page-title mt-1 mb-0">Armar pedido</h1>
+        <p class="text-muted mb-0">Elige los productos que deseas y completa tus datos de entrega.</p>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" asp-controller="Pedidos" asp-action="MisPedidos">
+        Ver mis pedidos
+    </a>
+</div>
+
+<form asp-controller="Pedidos" asp-action="Crear" method="post" id="formCrearPedido" novalidate>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger border-0 shadow-sm mb-4" role="alert">
+            <h2 class="h6 fw-bold mb-2">Revisa los siguientes errores antes de confirmar:</h2>
+            <div asp-validation-summary="All" class="mb-0 small"></div>
+        </div>
+    }
+
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            @foreach (var grupo in categorias)
+            {
+                <section class="panel-card mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">@grupo.Key</h2>
+                        <span class="badge bg-light text-dark border">@grupo.Count() opciones</span>
+                    </div>
+
+                    <div class="row g-3">
+                        @foreach (var entry in grupo)
+                        {
+                            var item = entry.item;
+                            var idx = entry.index;
+                            <div class="col-md-6">
+                                <article class="product-card h-100 d-flex flex-column justify-content-between" data-product-card>
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                            <h3 class="h6 fw-bold mb-0">@item.Nombre</h3>
+                                            <span class="price-tag">@item.PrecioUnitario.ToString("C2")</span>
+                                        </div>
+                                        <p class="small text-muted mb-3">@item.Descripcion</p>
+                                    </div>
+
+                                    <input type="hidden" name="Items[@idx].ProductoId" value="@item.ProductoId" />
+                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                        <label class="small fw-semibold text-muted mb-0" for="Items_@(idx)__Cantidad">Cantidad</label>
+                                        <div class="qty-control">
+                                            <button type="button" class="qty-btn" data-qty-step="-1" aria-label="Disminuir @item.Nombre">−</button>
+                                            <input type="number"
+                                                   id="Items_@(idx)__Cantidad"
+                                                   name="Items[@idx].Cantidad"
+                                                   value="@item.Cantidad"
+                                                   min="0"
+                                                   max="50"
+                                                   class="qty-input"
+                                                   data-price="@item.PrecioUnitario.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                                   data-name="@item.Nombre" />
+                                            <button type="button" class="qty-btn" data-qty-step="1" aria-label="Aumentar @item.Nombre">+</button>
+                                        </div>
+                                    </div>
+                                    <span asp-validation-for="Items[idx].Cantidad" class="text-danger small d-block mt-1"></span>
+                                </article>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+
+            <section class="panel-card">
+                <h2 class="h5 fw-bold mb-3">Datos de entrega</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="NombreCliente" class="form-label fw-semibold"></label>
+                        <input asp-for="NombreCliente" class="form-control" placeholder="Ej. Carlos Pérez" />
+                        <span asp-validation-for="NombreCliente" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CorreoCliente" class="form-label fw-semibold"></label>
+                        <input asp-for="CorreoCliente" type="email" class="form-control" placeholder="Ej. carlos@correo.gt" />
+                        <span asp-validation-for="CorreoCliente" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TelefonoCliente" class="form-label fw-semibold"></label>
+                        <input asp-for="TelefonoCliente" class="form-control" placeholder="Ej. 5555-6789" />
+                        <span asp-validation-for="TelefonoCliente" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="DireccionEntrega" class="form-label fw-semibold"></label>
+                        <input asp-for="DireccionEntrega" class="form-control" placeholder="Zona, calle, edificio o referencia" />
+                        <span asp-validation-for="DireccionEntrega" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Notas" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Notas" rows="2" class="form-control" placeholder="Sin cebolla, tocar timbre, etc."></textarea>
+                        <span asp-validation-for="Notas" class="text-danger small"></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="summary-card sticky-summary">
+                <h2 class="h5 fw-bold mb-3">Resumen de tu pedido</h2>
+                <div id="resumenLista" class="small mb-3">
+                    <p class="text-muted mb-0">Aún no has seleccionado productos.</p>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-muted">Artículos</span>
+                    <strong id="resumenCantidad">0</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-semibold">Total estimado</span>
+                    <span class="total-amount" id="resumenTotal">Q0.00</span>
+                </div>
+                <button type="submit" class="btn btn-pideya w-100 btn-lg">Confirmar pedido</button>
+                <p class="small text-muted mt-3 mb-0">
+                    El total definitivo se valida y recalcula en el servidor antes de guardar en SQLite.
+                    Al confirmar serás redirigido mediante el patrón <strong>PRG</strong>.
+                </p>
+            </div>
+        </aside>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,72 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+    var totalProductos = ViewBag.TotalProductos as int? ?? 0;
+    var totalCategorias = ViewBag.TotalCategorias as int? ?? 0;
+}
+
+<section class="hero-card mb-4 mb-md-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="eyebrow">Tarea 5 · Arquitectura en 4 proyectos · .NET 10</span>
+            <h1 class="hero-title mt-2 mb-3">Tu comida favorita, lista para pedir en segundos.</h1>
+            <p class="hero-lead mb-4">
+                Arma tu pedido con el catálogo actualizado, validación completa en cliente y servidor con patrón
+                <strong>PRG</strong>, y consulta el historial y estado de tus pedidos en cualquier momento.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a class="btn btn-pideya btn-lg px-4" asp-controller="Pedidos" asp-action="Crear">
+                    Armar pedido (HU-01)
+                </a>
+                <a class="btn btn-outline-dark btn-lg px-4" asp-controller="Pedidos" asp-action="MisPedidos">
+                    Ver mis pedidos (HU-05)
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="hero-stats">
+                <div class="stat-box">
+                    <span class="stat-value">@totalProductos</span>
+                    <span class="stat-label">Productos disponibles</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-value">@totalCategorias</span>
+                    <span class="stat-label">Categorías del menú</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-value">SQLite</span>
+                    <span class="stat-label">Persistencia EF Core</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-value">PRG</span>
+                    <span class="stat-label">Post-Redirect-Get</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="feature-card h-100">
+            <div class="step-pill">HU-01</div>
+            <h2 class="h4 fw-bold mt-3">Armar pedido</h2>
+            <p class="text-muted mb-3">
+                Selecciona cantidades desde el menú agrupado por categoría, ingresa tus datos de entrega y confirma.
+                El servidor recalcula subtotales y totales, persiste en SQLite y redirige mediante <strong>PRG</strong>
+                para evitar envíos duplicados al recargar.
+            </p>
+            <a class="fw-semibold link-pideya" asp-controller="Pedidos" asp-action="Crear">Ir al formulario de pedido →</a>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="feature-card h-100">
+            <div class="step-pill">HU-05</div>
+            <h2 class="h4 fw-bold mt-3">Mis pedidos</h2>
+            <p class="text-muted mb-3">
+                Consulta todos tus pedidos o filtra por correo electrónico o código de seguimiento
+                (prueba con <code>ana.lopez@ejemplo.gt</code>). Visualiza estados, artículos y el detalle completo.
+            </p>
+            <a class="fw-semibold link-pideya" asp-controller="Pedidos" asp-action="MisPedidos">Consultar mis pedidos →</a>
+        </div>
+    </div>
+</div>
