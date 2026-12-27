@@ -1,0 +1,108 @@
+@model MisPedidosViewModel
+@{
+    ViewData["Title"] = "Mis pedidos";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+    <div>
+        <span class="eyebrow">HU-05 · Historial y consulta</span>
+        <h1 class="page-title mt-1 mb-0">Mis pedidos</h1>
+        <p class="text-muted mb-0">Filtra por tu correo electrónico o código de seguimiento para consultar el estado.</p>
+    </div>
+    <a class="btn btn-pideya" asp-controller="Pedidos" asp-action="Crear">
+        + Nuevo pedido
+    </a>
+</div>
+
+<section class="panel-card mb-4">
+    <form asp-controller="Pedidos" asp-action="MisPedidos" method="get" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label asp-for="Correo" class="form-label fw-semibold"></label>
+            <input asp-for="Correo" class="form-control" placeholder="ej. ana.lopez@ejemplo.gt" />
+            <span asp-validation-for="Correo" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CodigoSeguimiento" class="form-label fw-semibold"></label>
+            <input asp-for="CodigoSeguimiento" class="form-control" placeholder="ej. PY-20261227-DEMO01" />
+            <span asp-validation-for="CodigoSeguimiento" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-dark flex-grow-1">Buscar</button>
+            <a class="btn btn-outline-secondary" asp-controller="Pedidos" asp-action="MisPedidos">Limpiar</a>
+        </div>
+    </form>
+</section>
+
+@if (Model.Pedidos.Count == 0)
+{
+    <div class="panel-card text-center py-5">
+        <h2 class="h5 fw-bold mb-2">No encontramos pedidos con esos criterios</h2>
+        <p class="text-muted mb-4">
+            @(Model.BusquedaRealizada
+                ? "Verifica tu correo o código de seguimiento, o limpia los filtros para ver los pedidos registrados."
+                : "Todavía no hay pedidos registrados. ¡Crea tu primer pedido ahora!")
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+            @if (Model.BusquedaRealizada)
+            {
+                <a class="btn btn-outline-dark" asp-controller="Pedidos" asp-action="MisPedidos">Ver todos</a>
+            }
+            <a class="btn btn-pideya" asp-controller="Pedidos" asp-action="Crear">Armar pedido</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-3 small text-muted">
+        <span>Mostrando <strong>@Model.Pedidos.Count</strong> pedido(s)</span>
+        <span>Ordenados del más reciente al más antiguo</span>
+    </div>
+
+    <div class="panel-card p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Código</th>
+                        <th>Cliente</th>
+                        <th>Fecha</th>
+                        <th class="text-center">Artículos</th>
+                        <th>Estado</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-end pe-4">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pedido in Model.Pedidos)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <code class="fw-bold text-dark">@pedido.CodigoSeguimiento</code>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@pedido.NombreCliente</div>
+                                <div class="small text-muted">@pedido.CorreoCliente</div>
+                            </td>
+                            <td class="small">@pedido.FechaCreacionLocal.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-center">@pedido.CantidadArticulos</td>
+                            <td>
+                                <span class="badge-estado @pedido.EstadoBadgeClass">@pedido.EstadoTexto</span>
+                            </td>
+                            <td class="text-end fw-bold">@pedido.Total.ToString("C2")</td>
+                            <td class="text-end pe-4">
+                                <a class="btn btn-sm btn-outline-dark"
+                                   asp-controller="Pedidos" asp-action="Detalle" asp-route-id="@pedido.Id">
+                                    Ver detalle
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

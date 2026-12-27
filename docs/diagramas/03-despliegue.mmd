@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph ClientNode["<<device>> Equipo del Cliente"]
+        subgraph Browser["<<execution environment>> Navegador Web"]
+            UI["<<artifact>> HTML / CSS (Bootstrap 5) / JS<br/>Validación unobtrusive + Resumen en vivo"]
+        end
+    end
+
+    subgraph ServerNode["<<device>> Servidor de Aplicación / Máquina Local"]
+        subgraph Runtime["<<execution environment>> .NET 10 Runtime (ASP.NET Core 10.0)"]
+            subgraph Kestrel["<<execution environment>> Servidor Web Kestrel"]
+                WebDll["<<artifact>> MiniPideYa.Web.dll<br/>+ appsettings.json + wwwroot/"]
+                AppDll["<<artifact>> MiniPideYa.Application.dll"]
+                InfraDll["<<artifact>> MiniPideYa.Infrastructure.dll<br/>+ EF Core Sqlite 10.0"]
+                DomainDll["<<artifact>> MiniPideYa.Domain.dll"]
+            end
+        end
+
+        subgraph Storage["<<device>> Almacenamiento Local"]
+            DbFile[("<<artifact>> Data/minipideya.db<br/>SQLite (Productos, Pedidos,<br/>DetallesPedido, __EFMigrationsHistory)")]
+        end
+    end
+
+    UI <-->|"HTTP :5169 / HTTPS :7200<br/>GET, POST + AntiForgeryToken, 302 PRG"| WebDll
+    WebDll --> AppDll
+    WebDll --> InfraDll
+    AppDll --> DomainDll
+    InfraDll --> AppDll
+    InfraDll --> DomainDll
+    InfraDll <-->|"Proveedor nativo SQLite<br/>(Archivo local)"| DbFile

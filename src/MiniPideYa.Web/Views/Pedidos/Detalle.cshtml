@@ -1,0 +1,102 @@
+@model PedidoDetalleViewModel
+@{
+    ViewData["Title"] = $"Pedido {Model.CodigoSeguimiento}";
+    var pasos = new[]
+    {
+        new { Numero = 1, Etiqueta = "Recibido" },
+        new { Numero = 2, Etiqueta = "En preparación" },
+        new { Numero = 3, Etiqueta = "En camino" },
+        new { Numero = 4, Etiqueta = "Entregado" }
+    };
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+    <div>
+        <span class="eyebrow">HU-05 · Detalle del pedido</span>
+        <h1 class="page-title mt-1 mb-0">Pedido @Model.CodigoSeguimiento</h1>
+        <p class="text-muted mb-0">Registrado el @Model.FechaCreacionLocal.ToString("dd/MM/yyyy 'a las' HH:mm")</p>
+    </div>
+    <span class="badge-estado @Model.EstadoBadgeClass">@Model.EstadoTexto</span>
+</div>
+
+@if (Model.Estado != EstadoPedido.Cancelado)
+{
+    <section class="panel-card mb-4">
+        <h2 class="h6 fw-bold mb-3">Estado del pedido</h2>
+        <div class="status-timeline">
+            @foreach (var paso in pasos)
+            {
+                var clase = paso.Numero < Model.PasoActual
+                    ? "done"
+                    : paso.Numero == Model.PasoActual ? "current" : "";
+                <div class="timeline-step @clase">
+                    <div class="timeline-dot">@paso.Numero</div>
+                    <div class="timeline-label">@paso.Etiqueta</div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="panel-card">
+            <h2 class="h5 fw-bold mb-3">Productos solicitados</h2>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Producto</th>
+                            <th class="text-center">Cantidad</th>
+                            <th class="text-end">Precio unitario</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var linea in Model.Lineas)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@linea.NombreProducto</td>
+                                <td class="text-center">@linea.Cantidad</td>
+                                <td class="text-end">@linea.PrecioUnitario.ToString("C2")</td>
+                                <td class="text-end fw-semibold">@linea.Subtotal.ToString("C2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end">Total</th>
+                            <th class="text-end total-amount">@Model.Total.ToString("C2")</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="panel-card">
+            <h2 class="h5 fw-bold mb-3">Información de entrega</h2>
+            <dl class="mb-0 small">
+                <dt class="text-muted">Cliente</dt>
+                <dd class="fw-semibold mb-3">@Model.NombreCliente</dd>
+
+                <dt class="text-muted">Correo electrónico</dt>
+                <dd class="mb-3">@Model.CorreoCliente</dd>
+
+                <dt class="text-muted">Teléfono</dt>
+                <dd class="mb-3">@Model.TelefonoCliente</dd>
+
+                <dt class="text-muted">Dirección</dt>
+                <dd class="mb-3">@Model.DireccionEntrega</dd>
+
+                <dt class="text-muted">Notas</dt>
+                <dd class="mb-0">@(string.IsNullOrWhiteSpace(Model.Notas) ? "Sin instrucciones adicionales." : Model.Notas)</dd>
+            </dl>
+        </section>
+    </div>
+</div>
+
+<div class="mt-4 d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-dark" asp-controller="Pedidos" asp-action="MisPedidos">← Volver a Mis pedidos</a>
+    <a class="btn btn-pideya" asp-controller="Pedidos" asp-action="Crear">Armar otro pedido</a>
+</div>

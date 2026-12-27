@@ -7,7 +7,8 @@ using MiniPideYa.Web.ViewModels;
 namespace MiniPideYa.Web.Controllers;
 
 /// <summary>
-/// Controlador MVC que implementa HU-01 (armar pedido con validación y PRG).
+/// Controlador MVC que implementa HU-01 (armar pedido con validación y PRG)
+/// y HU-05 (consulta de mis pedidos y detalle).
 /// </summary>
 public class PedidosController : Controller
 {
@@ -83,6 +84,51 @@ public class PedidosController : Controller
     // HU-01: GET pantalla de confirmación (destino del PRG)
     [HttpGet]
     public async Task<IActionResult> Confirmacion(int id, CancellationToken ct)
+    {
+        var pedido = await _pedidoService.ObtenerDetallePedidoAsync(id, ct);
+        if (pedido is null)
+        {
+            return NotFound();
+        }
+
+        return View(MapearDetalle(pedido));
+    }
+
+    // HU-05: GET listado y búsqueda de mis pedidos
+    [HttpGet]
+    public async Task<IActionResult> MisPedidos(string? correo, string? codigoSeguimiento, CancellationToken ct)
+    {
+        var model = new MisPedidosViewModel
+        {
+            Correo = correo?.Trim(),
+            CodigoSeguimiento = codigoSeguimiento?.Trim(),
+            BusquedaRealizada = !string.IsNullOrWhiteSpace(correo) || !string.IsNullOrWhiteSpace(codigoSeguimiento)
+        };
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var pedidos = await _pedidoService.ConsultarMisPedidosAsync(correo, codigoSeguimiento, ct);
+        model.Pedidos = pedidos.Select(p => new PedidoResumenViewModel
+        {
+            Id = p.Id,
+            CodigoSeguimiento = p.CodigoSeguimiento,
+            NombreCliente = p.NombreCliente,
+            CorreoCliente = p.CorreoCliente,
+            FechaCreacionLocal = ConvertirHoraLocal(p.FechaCreacionUtc),
+            Estado = p.Estado,
+            CantidadArticulos = p.Detalles.Sum(d => d.Cantidad),
+            Total = p.Total
+        }).ToList();
+
+        return View(model);
+    }
+
+    // HU-05: GET detalle completo de un pedido
+    [HttpGet]
+    public async Task<IActionResult> Detalle(int id, CancellationToken ct)
     {
         var pedido = await _pedidoService.ObtenerDetallePedidoAsync(id, ct);
         if (pedido is null)

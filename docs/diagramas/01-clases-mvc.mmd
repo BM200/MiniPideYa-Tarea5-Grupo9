@@ -1,0 +1,255 @@
+classDiagram
+    direction TB
+
+    namespace MiniPideYa_Web_Controllers {
+        class HomeController {
+            -IPedidoService _pedidoService
+            +HomeController(IPedidoService pedidoService)
+            +Index(CancellationToken ct) Task~IActionResult~
+            +Error() IActionResult
+        }
+
+        class PedidosController {
+            -IPedidoService _pedidoService
+            +PedidosController(IPedidoService pedidoService)
+            +Crear(CancellationToken ct) Task~IActionResult~
+            +Crear(CrearPedidoViewModel model, CancellationToken ct) Task~IActionResult~
+            +Confirmacion(int id, CancellationToken ct) Task~IActionResult~
+            +MisPedidos(string? correo, string? codigoSeguimiento, CancellationToken ct) Task~IActionResult~
+            +Detalle(int id, CancellationToken ct) Task~IActionResult~
+            -HidratarCatalogoAsync(CrearPedidoViewModel model, CancellationToken ct) Task
+            -MapearDetalle(Pedido pedido) PedidoDetalleViewModel
+            -ConvertirHoraLocal(DateTime utc) DateTime
+        }
+    }
+
+    namespace MiniPideYa_Web_ViewModels {
+        class CrearPedidoViewModel {
+            +string NombreCliente
+            +string CorreoCliente
+            +string TelefonoCliente
+            +string DireccionEntrega
+            +string? Notas
+            +List~ItemCatalogoViewModel~ Items
+            +Validate(ValidationContext validationContext) IEnumerable~ValidationResult~
+        }
+
+        class ItemCatalogoViewModel {
+            +int ProductoId
+            +string Nombre
+            +string Descripcion
+            +string Categoria
+            +decimal PrecioUnitario
+            +int Cantidad
+        }
+
+        class MisPedidosViewModel {
+            +string? Correo
+            +string? CodigoSeguimiento
+            +bool BusquedaRealizada
+            +IReadOnlyList~PedidoResumenViewModel~ Pedidos
+        }
+
+        class PedidoResumenViewModel {
+            +int Id
+            +string CodigoSeguimiento
+            +string NombreCliente
+            +string CorreoCliente
+            +DateTime FechaCreacionLocal
+            +EstadoPedido Estado
+            +int CantidadArticulos
+            +decimal Total
+            +string EstadoTexto
+            +string EstadoBadgeClass
+        }
+
+        class PedidoDetalleViewModel {
+            +int Id
+            +string CodigoSeguimiento
+            +string NombreCliente
+            +string CorreoCliente
+            +string TelefonoCliente
+            +string DireccionEntrega
+            +string? Notas
+            +DateTime FechaCreacionLocal
+            +EstadoPedido Estado
+            +decimal Total
+            +IReadOnlyList~LineaPedidoDetalleViewModel~ Lineas
+            +string EstadoTexto
+            +string EstadoBadgeClass
+            +int PasoActual
+        }
+
+        class LineaPedidoDetalleViewModel {
+            +string NombreProducto
+            +decimal PrecioUnitario
+            +int Cantidad
+            +decimal Subtotal
+        }
+    }
+
+    namespace MiniPideYa_Application {
+        class IPedidoService {
+            <<interface>>
+            +ObtenerCatalogoAsync(CancellationToken ct) Task~IReadOnlyList~Producto~~
+            +CrearPedidoAsync(CrearPedidoRequest request, CancellationToken ct) Task~ResultadoOperacion~Pedido~~
+            +ConsultarMisPedidosAsync(string? correo, string? codigoSeguimiento, CancellationToken ct) Task~IReadOnlyList~Pedido~~
+            +ObtenerDetallePedidoAsync(int id, CancellationToken ct) Task~Pedido?~
+        }
+
+        class PedidoService {
+            -int CantidadMaximaPorProducto = 50
+            -IProductoRepository _productoRepository
+            -IPedidoRepository _pedidoRepository
+            +ObtenerCatalogoAsync(CancellationToken ct) Task~IReadOnlyList~Producto~~
+            +CrearPedidoAsync(CrearPedidoRequest request, CancellationToken ct) Task~ResultadoOperacion~Pedido~~
+            +ConsultarMisPedidosAsync(string? correo, string? codigoSeguimiento, CancellationToken ct) Task~IReadOnlyList~Pedido~~
+            +ObtenerDetallePedidoAsync(int id, CancellationToken ct) Task~Pedido?~
+        }
+
+        class IProductoRepository {
+            <<interface>>
+            +ObtenerDisponiblesAsync(CancellationToken ct) Task~IReadOnlyList~Producto~~
+            +ObtenerPorIdsAsync(IEnumerable~int~ ids, CancellationToken ct) Task~IReadOnlyList~Producto~~
+        }
+
+        class IPedidoRepository {
+            <<interface>>
+            +AgregarAsync(Pedido pedido, CancellationToken ct) Task~Pedido~
+            +ObtenerPorIdAsync(int id, CancellationToken ct) Task~Pedido?~
+            +ObtenerPorCodigoAsync(string codigoSeguimiento, CancellationToken ct) Task~Pedido?~
+            +ObtenerPorClienteAsync(string? correo, string? codigoSeguimiento, CancellationToken ct) Task~IReadOnlyList~Pedido~~
+        }
+
+        class CrearPedidoRequest {
+            <<record>>
+            +string NombreCliente
+            +string CorreoCliente
+            +string TelefonoCliente
+            +string DireccionEntrega
+            +string? Notas
+            +IReadOnlyList~ItemPedidoRequest~ Items
+        }
+
+        class ItemPedidoRequest {
+            <<record>>
+            +int ProductoId
+            +int Cantidad
+        }
+
+        class ResultadoOperacion~T~ {
+            +bool Exitoso
+            +T? Datos
+            +IReadOnlyList~string~ Errores
+            +Ok(T datos) ResultadoOperacion~T~
+            +Fallo(string[] errores) ResultadoOperacion~T~
+        }
+    }
+
+    namespace MiniPideYa_Domain {
+        class Pedido {
+            +int Id
+            +string CodigoSeguimiento
+            +string NombreCliente
+            +string CorreoCliente
+            +string TelefonoCliente
+            +string DireccionEntrega
+            +string? Notas
+            +DateTime FechaCreacionUtc
+            +EstadoPedido Estado
+            +decimal Total
+            +ICollection~DetallePedido~ Detalles
+            +AgregarDetalle(Producto producto, int cantidad) void
+            +RecalcularTotal() void
+            +GenerarCodigoSeguimiento() string
+        }
+
+        class DetallePedido {
+            +int Id
+            +int PedidoId
+            +int ProductoId
+            +string NombreProducto
+            +decimal PrecioUnitario
+            +int Cantidad
+            +decimal Subtotal
+            +CalcularSubtotal() void
+            +IncrementarCantidad(int cantidadAdicional) void
+        }
+
+        class Producto {
+            +int Id
+            +string Nombre
+            +string Descripcion
+            +string Categoria
+            +decimal PrecioUnitario
+            +bool Disponible
+            +string? ImagenUrl
+        }
+
+        class EstadoPedido {
+            <<enumeration>>
+            Recibido = 1
+            EnPreparacion = 2
+            EnCamino = 3
+            Entregado = 4
+            Cancelado = 5
+        }
+    }
+
+    namespace MiniPideYa_Infrastructure {
+        class MiniPideYaDbContext {
+            +DbSet~Producto~ Productos
+            +DbSet~Pedido~ Pedidos
+            +DbSet~DetallePedido~ DetallesPedido
+            #OnModelCreating(ModelBuilder modelBuilder) void
+        }
+
+        class ProductoRepository {
+            -MiniPideYaDbContext _context
+            +ObtenerDisponiblesAsync(CancellationToken ct) Task~IReadOnlyList~Producto~~
+            +ObtenerPorIdsAsync(IEnumerable~int~ ids, CancellationToken ct) Task~IReadOnlyList~Producto~~
+        }
+
+        class PedidoRepository {
+            -MiniPideYaDbContext _context
+            +AgregarAsync(Pedido pedido, CancellationToken ct) Task~Pedido~
+            +ObtenerPorIdAsync(int id, CancellationToken ct) Task~Pedido?~
+            +ObtenerPorCodigoAsync(string codigoSeguimiento, CancellationToken ct) Task~Pedido?~
+            +ObtenerPorClienteAsync(string? correo, string? codigoSeguimiento, CancellationToken ct) Task~IReadOnlyList~Pedido~~
+        }
+
+        class DbInitializer {
+            <<static>>
+            +InicializarAsync(MiniPideYaDbContext context) Task
+        }
+    }
+
+    HomeController ..> IPedidoService : usa
+    PedidosController ..> IPedidoService : usa
+    PedidosController ..> CrearPedidoViewModel : recibe / retorna
+    PedidosController ..> MisPedidosViewModel : retorna
+    PedidosController ..> PedidoDetalleViewModel : retorna
+    PedidosController ..> CrearPedidoRequest : construye
+    CrearPedidoViewModel *-- ItemCatalogoViewModel
+    MisPedidosViewModel *-- PedidoResumenViewModel
+    PedidoDetalleViewModel *-- LineaPedidoDetalleViewModel
+
+    PedidoService ..|> IPedidoService : implementa
+    PedidoService --> IProductoRepository : depende
+    PedidoService --> IPedidoRepository : depende
+    PedidoService ..> CrearPedidoRequest : recibe
+    PedidoService ..> ResultadoOperacion : retorna
+    CrearPedidoRequest *-- ItemPedidoRequest
+
+    ProductoRepository ..|> IProductoRepository : implementa
+    PedidoRepository ..|> IPedidoRepository : implementa
+    ProductoRepository --> MiniPideYaDbContext : usa
+    PedidoRepository --> MiniPideYaDbContext : usa
+    DbInitializer ..> MiniPideYaDbContext : migra / siembra
+
+    Pedido *-- "1..*" DetallePedido : contiene
+    DetallePedido "0..*" --> "1" Producto : referencia
+    Pedido --> EstadoPedido : estado
+    MiniPideYaDbContext --> Pedido : persiste
+    MiniPideYaDbContext --> DetallePedido : persiste
+    MiniPideYaDbContext --> Producto : persiste
