@@ -1,6 +1,14 @@
-# Mini PideYa — Tarea 5
+# Mini PideYa — Tarea 5 (Grupo 9)
 
 Aplicación web **ASP.NET Core MVC (.NET 10)** con **EF Core SQLite** organizada en una solución **`MiniPideYa.slnx`** de **4 proyectos**, que implementa las historias de usuario **HU-01 (armar pedido con formulario validado y patrón PRG)** y **HU-05 (mis pedidos)**, junto con sus diagramas UML consistentes con el código.
+
+## Integrantes — Grupo 9
+
+| Carné | Nombre completo | Rama | Responsabilidad principal |
+| :--- | :--- | :--- | :--- |
+| `202300465` | Arelis Esther Orozco Hernández | `feat/dominio-y-persistencia` | Solución `.slnx`, dominio y persistencia EF Core SQLite |
+| `202243063` | Jazmin Rocio Lopez Lima | `feat/hu01-armar-pedido` | Servicio de pedidos y HU-01 (formulario validado y PRG) |
+| `202200147` | Mario Rodrigo Balam Churunel | `feat/hu05-y-documentacion` | HU-05 (mis pedidos), diagramas UML, PDF y README |
 
 ---
 
